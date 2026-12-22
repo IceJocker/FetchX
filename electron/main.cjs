@@ -156,8 +156,14 @@ if (!gotTheLock) {
   process.exit(0);
 }
 
-// Register fetchx:// custom protocol
-if (process.defaultApp) {
+// A fresh portable build must not redirect an existing IDM or FetchX installation.
+// The installer writes the backup before enabling browser integration.
+const installed = fs.existsSync(path.resolve(path.dirname(process.execPath),
+  '..', '..', 'native_host', 'registry_backup.json'));
+if (app.isPackaged && !installed) process.env.FETCHX_DISABLE_NATIVE_HOST_SYNC = '1';
+if (process.env.FETCHX_DISABLE_NATIVE_HOST_SYNC === '1') {
+  // Standalone mode leaves protocol and browser registrations alone.
+} else if (process.defaultApp) {
   if (process.argv.length >= 2) {
     app.setAsDefaultProtocolClient('fetchx', process.execPath, [path.resolve(process.argv[1])]);
   }

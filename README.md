@@ -4,6 +4,10 @@
 
 Created by [IceJocker](https://github.com/IceJocker) · Windows x64 · Electron and Node.js
 
+**[Download FetchX v1.0.0 for Windows x64](https://github.com/IceJocker/FetchX/releases/download/v1.0.0/FetchX-v1.0.0-Windows-x64.zip)** · [Release notes and checksum](https://github.com/IceJocker/FetchX/releases/tag/v1.0.0)
+
+Choose **Extract All** and double-click **Start FetchX.cmd**. The ZIP includes the Windows app and its runtime. No Node.js installation is required. The build is unsigned. Browser integration and media tools are optional.
+
 FetchX lets you paste a file URL, choose a destination and watch the transfer in its own window. You can close that window, leave the download running in the tray and reopen it from the manager. A Windows ping signals completion.
 
 **[Windows installation guide](docs/SETUP.md)** · [Browser setup](docs/SETUP.md#optional-browser-integration) · [Video and subtitles](docs/SETUP.md#optional-video-and-subtitle-support)
@@ -55,7 +59,7 @@ npm run app
 
 Choose **Add URL**, paste a direct HTTPS file link you have permission to download, choose a folder and start. No browser extension or Python installation is needed for this example.
 
-> **Windows integration:** Keep the environment setting above for standalone use. Without it, FetchX can replace the current user's `com.tonec.idm` browser registration on startup and periodically while running. The setting applies only to processes launched from that shell. Read [Setup and browser integration](docs/SETUP.md) before launching the EXE directly or using the installer.
+> **Windows integration:** Keep the environment setting above when running from source. A fresh Windows ZIP starts in standalone mode. The optional installer enables browser integration, which can replace the current user's `com.tonec.idm` registration on startup and periodically while running. Read [Setup and browser integration](docs/SETUP.md) before installing.
 
 ## Built with
 
@@ -77,3 +81,7 @@ Choose **Add URL**, paste a direct HTTPS file link you have permission to downlo
 - [Creator, development tools and third-party credits](CREDITS.md)
 
 Download only material you have permission to save. FetchX makes no guarantee of faster transfers on every connection. No IDM software or extension is bundled.
+
+## License
+
+Original FetchX code is available under the [MIT License](LICENSE) © 2026 IceJocker. Third-party components retain their own licenses. See [Credits](CREDITS.md).

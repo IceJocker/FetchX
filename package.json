@@ -1,6 +1,7 @@
 {
   "name": "fetchx",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Windows download manager with adaptive HTTP transfers, resumable downloads and optional media tools.",
   "author": "IceJocker (https://github.com/IceJocker)",
   "private": true,
@@ -9,7 +10,7 @@
   "scripts": {
     "start": "node src/server.js --open",
     "app": "electron .",
-    "build:exe": "electron-packager . FetchX --platform=win32 --arch=x64 --out=dist --overwrite --ignore=\"^/(test|test_output|dist)\""
+    "build:exe": "electron-packager . FetchX --platform=win32 --arch=x64 --out=dist --overwrite --no-asar --ignore=\"^/(test|test_output|dist|data|downloads)(/|$)|^/native_host/(registry_backup\\.json|com\\.tonec\\.idm\\.json|native_host\\.log)$\""
   },
   "dependencies": {
     "content-disposition": "^3.0.0",
@@ -18,10 +19,10 @@
     "mime-types": "^3.0.2",
     "open": "^11.0.4",
     "uuid": "^14.0.3",
-    "ws": "^8.22.2"
+    "ws": "^8.23.4"
   },
   "devDependencies": {
-    "electron": "^45.3.0",
-    "electron-packager": "^17.1.2"
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.3.0"
   }
 }

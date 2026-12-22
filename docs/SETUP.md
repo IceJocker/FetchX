@@ -2,7 +2,15 @@
 
 Start with the standalone app. Add [media tools](#optional-video-and-subtitle-support) for video pages and subtitles, and [browser integration](#optional-browser-integration) for the player button and browser handoff.
 
-## Standalone desktop app
+## Windows ZIP — no build required
+
+1. Open [FetchX Releases](https://github.com/IceJocker/FetchX/releases/latest) and download **FetchX-v1.0.0-Windows-x64.zip** under Assets. The automatically generated source archives require a build.
+2. The Windows package is unsigned. Compare `Get-FileHash .\FetchX-v1.0.0-Windows-x64.zip -Algorithm SHA256` with the release checksum before running it.
+3. Select **Extract All** into a writable folder. Keep the extracted folders together. Exit any other FetchX instance from its tray menu.
+4. Double-click **Start FetchX.cmd** or open `dist\FetchX-win32-x64\FetchX.exe`. A fresh ZIP starts without changing browser registrations.
+5. Choose **Add URL** for a direct download. For optional media tools or the browser button, follow the sections below from the extracted folder. The ZIP already contains both the player helper and desktop build.
+
+## Standalone desktop app from source
 
 1. On 64-bit Windows, install [Node.js 24 LTS](https://nodejs.org/en/download) with npm.
 2. In the FetchX GitHub repository, select **Code → Download ZIP**. Extract the ZIP to a writable folder you plan to keep. The source ZIP requires the build steps below to produce an EXE.
