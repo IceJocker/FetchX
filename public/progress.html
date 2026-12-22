@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>FetchX • Download</title>
+  <link rel="stylesheet" href="progress.css">
+  <script defer src="file-icon.js"></script>
+  <script defer src="progress.js"></script>
+</head>
+<body>
+  <header>
+    <span id="fileIcon"></span>
+    <div class="identity"><h1 id="name">Connecting…</h1><div id="url" class="truncate"></div></div>
+    <button id="manager">Open Download Manager</button>
+  </header>
+  <main>
+    <div class="line headline"><strong id="status" role="status"></strong><span id="type"></span><b id="percent"></b></div>
+    <canvas id="tracks" hidden aria-label="Download segments"></canvas>
+    <div id="map" hidden aria-label="Byte ranges in file order"></div>
+    <div id="combined"><div id="overall" role="progressbar" aria-label="Overall progress"><div id="fill"></div></div></div>
+    <div class="metrics">
+      <div>Downloaded<strong id="received"></strong></div><div>File size<strong id="size"></strong></div>
+      <div>Remaining<strong id="left"></strong></div><div>Speed<strong id="rate"></strong></div>
+      <div>Average<strong id="avg"></strong></div><div>Time left<strong id="eta"></strong></div>
+      <div>Elapsed<strong id="elapsed"></strong></div><div>Resume<strong id="resume"></strong></div>
+    </div>
+    <div class="line path"><span>Save to</span><span class="truncate" id="path"></span>
+      <button id="folder" title="Open destination folder"><svg viewBox="0 0 20 20"><path d="M2 16V4h6l2 2h8v10H2Zm0-7h16"/></svg>Open Folder</button>
+    </div>
+    <p id="note" hidden></p>
+    <div class="line actions">
+      <button id="details" aria-expanded="true">Hide Details</button>
+      <button id="graph" aria-expanded="false">Speed Graph</button>
+      <form id="limiter"><label for="limit">Limit</label><input id="limit" type="number" min="0" max="1048576" placeholder="Global" title="0 follows the global speed limit"> KiB/s <button>Apply</button></form>
+      <button id="pause" class="primary">Pause</button><button id="cancel">Cancel</button>
+    </div>
+    <section id="chart" hidden>
+      <div class="line"><strong>Transfer speed</strong><span id="peak"></span></div>
+      <canvas id="history" aria-label="Speed history, dashed average and peak over the last minute"></canvas>
+    </section>
+    <section id="extra">
+      <div class="line"><strong>File segments</strong><span id="count"></span></div>
+      <div class="line legend"><span>Received</span><span>Receiving</span><span>Pending</span><span>Paused</span><span>Retrying</span><span>Failed</span></div>
+      <div id="empty" hidden></div>
+      <div id="grid">
+        <table>
+          <thead><tr><th title="Worker number · Segment number">ID</th><th>Server / host</th><th>Start byte</th><th>End byte</th><th>Downloaded</th><th>Size</th><th>Progress</th><th>Speed</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="inspect">Select a range for connection details.</div>
+    </section>
+  </main>
+</body>
+</html>

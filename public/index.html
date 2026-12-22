@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FetchX - Ultimate Download Accelerator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <div class="app-layout">
+    <!-- TOP NAVBAR / TOOLBAR -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-bolt-lightning"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Fetch<span class="brand-accent">X</span></span>
+          <span class="brand-badge">PRO ACCELERATOR</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="btn-add-url" class="btn btn-primary" title="Add new download URL">
+          <i class="fa-solid fa-plus"></i> Add URL
+        </button>
+        <button id="btn-resume-selected" class="btn btn-secondary" title="Resume selected download">
+          <i class="fa-solid fa-play"></i> Resume
+        </button>
+        <button id="btn-pause-selected" class="btn btn-secondary" title="Pause selected download">
+          <i class="fa-solid fa-pause"></i> Pause
+        </button>
+        <button id="btn-resume-all" class="btn btn-secondary" title="Resume all downloads">
+          <i class="fa-solid fa-forward"></i> Resume All
+        </button>
+        <button id="btn-pause-all" class="btn btn-secondary" title="Pause all downloads">
+          <i class="fa-solid fa-stop"></i> Stop All
+        </button>
+        <button id="btn-delete-selected" class="btn btn-danger-outline" title="Delete selected download">
+          <i class="fa-solid fa-trash-can"></i> Delete
+        </button>
+      </div>
+
+      <div class="top-right-controls">
+        <div class="speed-limiter-widget">
+          <label class="switch" title="Toggle Speed Limiter">
+            <input type="checkbox" id="toggle-speed-limit">
+            <span class="slider round"></span>
+          </label>
+          <span class="speed-label"><i class="fa-solid fa-gauge-high"></i> Limiter:</span>
+          <input type="number" id="input-speed-limit" placeholder="KB/s" min="50" step="50" disabled value="1024">
+          <span class="unit">KB/s</span>
+        </div>
+
+        <button id="btn-settings" class="btn-icon" title="Settings">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="main-body">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-title">DOWNLOADS</div>
+          <ul class="sidebar-menu">
+            <li class="menu-item active" data-filter="all">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>All Downloads</span>
+              <span class="badge" id="count-all">0</span>
+            </li>
+            <li class="menu-item" data-filter="downloading">
+              <i class="fa-solid fa-arrow-down fa-bounce"></i>
+              <span>Downloading</span>
+              <span class="badge badge-accent" id="count-downloading">0</span>
+            </li>
+            <li class="menu-item" data-filter="completed">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Completed</span>
+              <span class="badge" id="count-completed">0</span>
+            </li>
+            <li class="menu-item" data-filter="paused">
+              <i class="fa-solid fa-circle-pause"></i>
+              <span>Paused / Stopped</span>
+              <span class="badge" id="count-paused">0</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-title">CATEGORIES</div>
+          <ul class="sidebar-menu">
+            <li class="menu-item" data-category="Compressed">
+              <i class="fa-solid fa-file-zipper"></i>
+              <span>Compressed</span>
+              <span class="badge" id="count-cat-compressed">0</span>
+            </li>
+            <li class="menu-item" data-category="Programs">
+              <i class="fa-solid fa-cube"></i>
+              <span>Programs</span>
+              <span class="badge" id="count-cat-programs">0</span>
+            </li>
+            <li class="menu-item" data-category="Videos">
+              <i class="fa-solid fa-film"></i>
+              <span>Videos</span>
+              <span class="badge" id="count-cat-videos">0</span>
+            </li>
+            <li class="menu-item" data-category="Audio">
+              <i class="fa-solid fa-music"></i>
+              <span>Music & Audio</span>
+              <span class="badge" id="count-cat-audio">0</span>
+            </li>
+            <li class="menu-item" data-category="Documents">
+              <i class="fa-solid fa-file-lines"></i>
+              <span>Documents</span>
+              <span class="badge" id="count-cat-documents">0</span>
+            </li>
+            <li class="menu-item" data-category="Images">
+              <i class="fa-solid fa-image"></i>
+              <span>Images</span>
+              <span class="badge" id="count-cat-images">0</span>
+            </li>
+            <li class="menu-item" data-category="General">
+              <i class="fa-solid fa-folder-open"></i>
+              <span>General</span>
+              <span class="badge" id="count-cat-general">0</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="global-stats">
+            <div class="stat-line">
+              <span>Total Speed:</span>
+              <strong id="global-speed">0 KB/s</strong>
+            </div>
+            <div class="stat-line">
+              <span>Active Threads:</span>
+              <strong id="global-threads">0</strong>
+            </div>
+          </div>
+          <a class="creator-credit" href="https://github.com/IceJocker" target="_blank" rel="noopener noreferrer" title="View IceJocker on GitHub">
+            Created by <strong>IceJocker</strong>
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="content-view">
+        <div class="downloads-container">
+          <table class="downloads-table" id="downloads-table">
+            <thead>
+              <tr>
+                <th width="40"><input type="checkbox" id="select-all"></th>
+                <th width="320">File Name</th>
+                <th width="100">Size</th>
+                <th width="180">Progress</th>
+                <th width="120">Status</th>
+                <th width="110">Speed</th>
+                <th width="90">Time Left</th>
+                <th width="80">Parts</th>
+                <th width="140">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="downloads-tbody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon">
+              <i class="fa-solid fa-cloud-arrow-down"></i>
+            </div>
+            <h3>No Downloads in this view</h3>
+            <p>Click "Add URL" above or paste a link to download at maximum speed.</p>
+            <button class="btn btn-primary" onclick="openDownloadInfoModal()">
+              <i class="fa-solid fa-plus"></i> Add First Download
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- IDM-STYLE DOWNLOAD FILE INFO POPUP MODAL -->
+  <div class="modal-overlay" id="modal-download-info">
+    <div class="modal-card modal-download-info-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-cloud-arrow-down text-accent"></i> Download File Info</h3>
+        <button class="modal-close" onclick="closeDownloadInfoModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>URL Address</label>
+          <div class="input-with-button">
+            <input type="text" id="info-url" placeholder="https://example.com/file.zip" autocomplete="off">
+            <button class="btn btn-secondary" id="btn-info-probe" title="Check file details">
+              <i class="fa-solid fa-magnifying-glass"></i> Probe
+            </button>
+          </div>
+        </div>
+
+        <div class="probe-meta-strip" id="info-probe-strip">
+          <div class="meta-tag">
+            <span class="meta-tag-label">Size:</span>
+            <span class="meta-tag-val" id="info-file-size">Checking...</span>
+          </div>
+          <div class="meta-tag">
+            <span class="meta-tag-label">Acceleration:</span>
+            <span class="meta-tag-val" id="info-range-badge">Probing...</span>
+          </div>
+          <div class="meta-tag">
+            <span class="meta-tag-label">Type:</span>
+            <span class="meta-tag-val" id="info-content-type">Binary</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label>Save As (File Name)</label>
+            <input type="text" id="info-filename" placeholder="File name with extension">
+          </div>
+          <div class="form-group flex-1">
+            <label>Category</label>
+            <select id="info-category">
+              <option value="General">General</option>
+              <option value="Compressed">Compressed</option>
+              <option value="Programs">Programs</option>
+              <option value="Videos">Videos</option>
+              <option value="Audio">Audio</option>
+              <option value="Documents">Documents</option>
+              <option value="Images">Images</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Save To (Download Folder Location)</label>
+          <div class="input-with-button">
+            <input type="text" id="info-destination-dir" placeholder="C:\Users\...\Downloads\FetchX">
+            <button class="btn btn-secondary" id="btn-browse-folder" title="Browse Download Folder">
+              <i class="fa-solid fa-folder-open"></i> Browse...
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Maximum connections · Auto</label>
+            <div class="threads-picker">
+              <input type="range" id="info-threads" min="1" max="32" value="8" step="1">
+              <span class="threads-val" id="info-threads-val">Up to 8</span>
+            </div>
+          </div>
+          <div class="form-group flex-1" style="display:none">
+            <label for="info-quality">Preferred video quality</label>
+            <select id="info-quality">
+              <option value="0">Best available</option>
+              <option value="2160">2160p (4K)</option>
+              <option value="1080">1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+              <option value="360">360p</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label>Speed Limit (0 = Max Speed)</label>
+            <input type="number" id="info-speed-limit" placeholder="Unlimited" min="0" step="100">
+          </div>
+        </div>
+        <div id="subtitle-group" class="form-group" hidden>
+          <label for="info-subtitle">Subtitles · optional SRT file beside the video</label>
+          <div class="input-with-button">
+            <select id="info-subtitle" disabled><option value="">No subtitles</option></select>
+            <button type="button" class="btn btn-secondary" id="detect-subtitles">Detect subtitles</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeDownloadInfoModal()">Cancel</button>
+        <button class="btn btn-secondary" id="btn-download-later">
+          <i class="fa-solid fa-clock"></i> Download Later
+        </button>
+        <button class="btn btn-primary" id="btn-start-now">
+          <i class="fa-solid fa-bolt"></i> Start Download
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IDM ACTIVE DOWNLOAD & COMPLETION PROGRESS DIALOG -->
+  <div class="modal-overlay" id="modal-active-download">
+    <div class="modal-card modal-active-card">
+      <div class="modal-header">
+        <div class="modal-title-with-badge">
+          <h3 id="active-dialog-title"><i class="fa-solid fa-arrow-down-long text-accent"></i> Downloading File</h3>
+          <span class="badge badge-accent" id="active-dialog-status-badge">DOWNLOADING</span>
+        </div>
+        <button class="modal-close" onclick="closeActiveDownloadModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Main File Details -->
+        <div class="active-file-header">
+          <div class="active-file-name" id="active-filename">example_file.zip</div>
+          <div class="active-file-path" id="active-filepath">Save Path: C:\Users\...\Downloads</div>
+        </div>
+
+        <!-- Big Progress Bar -->
+        <div class="active-progress-section">
+          <div class="active-progress-stats">
+            <span class="active-percent" id="active-percent">0%</span>
+            <span class="active-bytes" id="active-bytes">0 B / 0 B</span>
+          </div>
+          <div class="active-bar-bg">
+            <div class="active-bar-fill" id="active-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Grid -->
+        <div class="active-telemetry-grid">
+          <div class="telemetry-box">
+            <span class="telemetry-label"><i class="fa-solid fa-gauge-high"></i> Speed:</span>
+            <span class="telemetry-val text-accent" id="active-speed">0 KB/s</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="telemetry-label"><i class="fa-solid fa-hourglass-half"></i> Time Left:</span>
+            <span class="telemetry-val" id="active-eta">--</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="telemetry-label"><i class="fa-solid fa-network-wired"></i> Streams:</span>
+            <span class="telemetry-val" id="active-threads">8 parts</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="telemetry-label"><i class="fa-solid fa-rotate"></i> Resume:</span>
+            <span class="telemetry-val" id="active-resume">Supported</span>
+          </div>
+        </div>
+
+        <!-- IDM Real-Time Segment Visualizer Strip -->
+        <div class="active-segments-wrapper">
+          <div class="active-segments-label">Segment Buffer Progress:</div>
+          <div class="composite-bar" id="active-segments-bar">
+            <!-- Dynamic parts -->
+          </div>
+        </div>
+
+        <!-- Completion Alert Banner (Hidden while downloading, shown on complete) -->
+        <div class="completion-banner hidden" id="active-completion-banner">
+          <div class="completion-banner-icon">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="completion-banner-text">
+            <h4>Download Complete!</h4>
+            <p id="active-complete-message">Your file has been downloaded and verified with 100% integrity.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <!-- In-Progress Buttons (visible while downloading) -->
+        <div class="footer-btn-group" id="active-downloading-btns">
+          <button class="btn btn-secondary" onclick="closeActiveDownloadModal()">Hide to Background</button>
+          <button class="btn btn-secondary" id="btn-active-pause-toggle">
+            <i class="fa-solid fa-pause"></i> Pause
+          </button>
+          <button class="btn btn-danger-outline" id="btn-active-cancel">
+            <i class="fa-solid fa-trash"></i> Cancel
+          </button>
+        </div>
+
+        <!-- Completion Buttons (visible when completed!) -->
+        <div class="footer-btn-group hidden" id="active-completed-btns">
+          <button class="btn btn-primary" id="btn-active-open-media">
+            <i class="fa-solid fa-play"></i> Open
+          </button>
+          <button class="btn btn-secondary" id="btn-active-open-folder">
+            <i class="fa-solid fa-folder-open"></i> Open Folder
+          </button>
+          <button class="btn btn-secondary" id="btn-active-finish" onclick="closeActiveDownloadModal()">
+            <i class="fa-solid fa-check"></i> Finish
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IDM-STYLE SEGMENT INSPECTOR MODAL -->
+  <div class="modal-overlay" id="modal-segments">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div class="modal-title-with-badge">
+          <h3 id="segment-modal-title">File Segmentation Inspector</h3>
+          <span class="badge badge-accent" id="segment-modal-status">DOWNLOADING</span>
+        </div>
+        <button class="modal-close" onclick="closeSegmentsModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="segment-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Total Size:</span>
+            <span class="meta-val" id="seg-total-size">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Downloaded:</span>
+            <span class="meta-val" id="seg-downloaded">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Speed:</span>
+            <span class="meta-val text-accent" id="seg-speed">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Time Remaining:</span>
+            <span class="meta-val" id="seg-eta">-</span>
+          </div>
+        </div>
+
+        <!-- IDM Full Composite Visual Bar -->
+        <div class="composite-progress-wrapper">
+          <div class="composite-label">Overall Buffer & Segment Map:</div>
+          <div class="composite-bar" id="composite-bar">
+            <!-- Dynamic segmented chunks -->
+          </div>
+        </div>
+
+        <!-- Individual Chunk Progress Table -->
+        <div class="chunks-section">
+          <h4>Active Worker Threads (<span id="seg-thread-count">0</span>)</h4>
+          <div class="chunks-table-wrapper">
+            <table class="chunks-table">
+              <thead>
+                <tr>
+                  <th width="80">Thread #</th>
+                  <th width="160">Range (Bytes)</th>
+                  <th width="100">Chunk Size</th>
+                  <th width="100">Transferred</th>
+                  <th>Visual Progress</th>
+                  <th width="90">Speed</th>
+                  <th width="90">State</th>
+                </tr>
+              </thead>
+              <tbody id="chunks-tbody">
+                <!-- Chunks rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeSegmentsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-gear"></i> FetchX Settings</h3>
+        <button class="modal-close" onclick="closeSettingsModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Default Download Directory</label>
+          <input type="text" id="setting-dir">
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Max connections per file</label>
+            <input type="number" id="setting-threads" min="1" max="32" value="8">
+          </div>
+          <div class="form-group flex-1">
+            <label>Max Concurrent Tasks</label>
+            <input type="number" id="setting-concurrent" min="1" max="10" value="3">
+          </div>
+        </div>
+        <div class="info-callout">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Sub-folders for Videos, Compressed, Programs, etc. are created automatically inside your download directory.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeSettingsModal()">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="file-icon.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
