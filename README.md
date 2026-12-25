@@ -2,13 +2,19 @@
 
 **A Windows download manager with adaptive connections, resumable transfers and live progress for each file.**
 
-Created by [IceJocker](https://github.com/IceJocker) · Windows x64 · Electron and Node.js
-
-**[Download FetchX v1.0.0 for Windows x64](https://github.com/IceJocker/FetchX/releases/download/v1.0.0/FetchX-v1.0.0-Windows-x64.zip)** · [Release notes and checksum](https://github.com/IceJocker/FetchX/releases/tag/v1.0.0)
+<p align="center">
+  <a href="https://github.com/IceJocker/FetchX/releases/download/v1.0.0/FetchX-v1.0.0-Windows-x64.zip"><img src="docs/download-windows.svg" width="440" alt="Download FetchX for Windows x64"></a>
+  <br>
+  <strong>Windows x64 · v1.0.0 · 154 MiB ZIP</strong>
+  <br>
+  <a href="https://github.com/IceJocker/FetchX/releases/tag/v1.0.0">Release notes and SHA-256 checksum</a>
+</p>
 
 Choose **Extract All** and double-click **Start FetchX.cmd**. The ZIP includes the Windows app and its runtime. No Node.js installation is required. The build is unsigned. Browser integration and media tools are optional.
 
 FetchX lets you paste a file URL, choose a destination and watch the transfer in its own window. You can close that window, leave the download running in the tray and reopen it from the manager. A Windows ping signals completion.
+
+Created by [IceJocker](https://github.com/IceJocker) · Electron and Node.js
 
 **[Windows installation guide](docs/SETUP.md)** · [Browser setup](docs/SETUP.md#optional-browser-integration) · [Video and subtitles](docs/SETUP.md#optional-video-and-subtitle-support)
 
