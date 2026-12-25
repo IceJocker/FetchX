@@ -481,6 +481,37 @@ function makeCaptureMsg(overrides = {}) {
     assert.deepStrictEqual(ack.args, [32, 2141261888, 1]);
   });
 
+  await test('separate windows retain their player and accept geometry before the lookup reply', async () => {
+    const {createPlayer} = require('../native_host/player.cjs');
+    const views = new Map();
+    let sequence = 0;
+    const player = createPlayer({send:()=>++sequence, log:()=>{},
+      display:(view,win)=>views.set(win,view)});
+    const send = (type,flags,args)=>player.handle({type,flags,args});
+    for (const win of [21,22]) {
+      const tab=win+10, id=win+100;
+      player.locate({tab,port:1,payload:{url:`https://example.test/${tab}.mp4`}});
+      send(9,256,[id,10,20,780,515,1,1]);
+      send(1,130,[sequence,2,win,id,tab,-1]);
+      send(7,0,[win,8,98,1272,892]);
+      assert.ok(!views.has(win));
+      send(6,2048,[win,0,1280,900,win*15,0,1]);
+      assert.equal(views.get(win).tab,tab);
+    }
+    send(7,512,[22,8,98,1272,892]);
+    assert.equal(views.get(22),null);
+    assert.equal(views.get(21).id,121);
+    send(7,0,[22,8,98,952,812]);
+    assert.equal(views.get(22).window.right,952);
+    send(8,64,[121]);
+    assert.equal(views.get(21),null);
+    assert.equal(views.get(22).id,122);
+    send(8,1152,[121]);
+    send(5,0,[22]);
+    assert.equal(views.get(22),null);
+    assert.equal(views.get(21).id,121);
+  });
+
   await test('player coordinates show the overlay; a tab switch hides it without touching the app', async () => {
     const sent = [], views = [], calls = [];
     const bridge = createBridge({ send: m => sent.push(parseWire(m)), display: v => views.push(v),

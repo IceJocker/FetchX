@@ -19,11 +19,13 @@ function createPlayer({ send, display, log }) {
       if (latest.get(candidate.tab) === candidate) locate(candidate);
     }, delay).unref();
   }
-  let active;
+  const active = new Map();
+  const earlyBounds = new Map();
   function hide(id) {
-    if (active === id) {
-      active = null;
-      display(null);
+    const windowId = players.get(id)?.windowId;
+    if (active.get(windowId) === id) {
+      active.delete(windowId);
+      display(null, windowId);
     }
   }
   function render(id) {
@@ -31,9 +33,9 @@ function createPlayer({ send, display, log }) {
     if (!player?.bounds || !player.visible) return hide(id);
     const win = windows.get(player.windowId);
     if (win) win.playerId = id;
-    if (!win || win.hidden) return hide(id);
-    active = id;
-    display({ ...player, window: win });
+    if (!win || win.hidden || ![win.x,win.y,win.width,win.height].every(Number.isFinite)) return hide(id);
+    active.set(player.windowId, id);
+    display({ ...player, window: win }, player.windowId);
   }
   function locate(candidate) {
     const { tab, port, payload } = candidate;
@@ -56,11 +58,12 @@ function createPlayer({ send, display, log }) {
       // The extension requires a nonzero window token before looking up players.
       if (flags & 1) send(1, 1, 0, [seq, id, 1]);
       const win = windows.get(id);
-      if (win.playerId != null) render(win.playerId);
+      if (win.playerId != null && players.get(win.playerId)?.windowId === id) render(win.playerId);
     } else if (type === 7) {
-      const win = windows.get(id);
-      if (win) Object.assign(win, { left: a, top: b, right: c, bottom: d, hidden: !!(flags & (128 | 512)) });
-      if (win?.playerId != null) render(win.playerId);
+      const win = windows.get(id) || {};
+      windows.set(id, win);
+      Object.assign(win, { left: a, top: b, right: c, bottom: d, hidden: !!(flags & (128 | 512)) });
+      if (win.playerId != null && players.get(win.playerId)?.windowId === id) render(win.playerId);
     } else if (type === 5) {
       windows.delete(id);
       for (const [key, player] of players) {
@@ -80,7 +83,12 @@ function createPlayer({ send, display, log }) {
       const payload = { ...candidate.payload };
       if (payload.media && title) payload.filename = title.replace(/[\\/]/g, '-').slice(0, 160) + '.mp4';
       const previous = players.get(c);
-      const bounds = previous?.tab === d && previous.windowId === b ? previous.bounds : undefined;
+      if (!windows.has(b)) windows.set(b, {});
+      if (previous && previous.windowId !== b) hide(c);
+      const early = earlyBounds.get(c);
+      earlyBounds.delete(c);
+      const bounds = previous?.tab === d ? previous.bounds :
+        early && Date.now() - early.time < 3500 ? early.bounds : undefined;
       players.set(c, { id: c, windowId: b, tab: d, payload, bounds, promptKey:candidate.promptKey, visible: !(flags & 64) });
       if (bounds) render(c);
       else if (!(flags & 64)) {
@@ -89,16 +97,26 @@ function createPlayer({ send, display, log }) {
           if (players.get(c) === player && player.visible && !player.bounds) retry(candidate);
         },1500).unref();
       }
-      if (players.size > 128) players.delete(players.keys().next().value);
+      if (players.size > 128) {
+        const oldest = players.keys().next().value;
+        hide(oldest);
+        players.delete(oldest);
+      }
     } else if (type === 9) {
       const player = players.get(id);
+      const bounds = [a,b,c,d].every(Number.isFinite) ? [a,b,c,d,e || f || 1] : null;
+      if (!player && bounds && pending.size) {
+        earlyBounds.set(id, { bounds, time:Date.now() });
+        if (earlyBounds.size > 64) earlyBounds.delete(earlyBounds.keys().next().value);
+      }
       if (player) {
-        if ([a,b,c,d].every(Number.isFinite)) player.bounds = [a, b, c, d, e || f || 1];
+        if (bounds) player.bounds = bounds;
         if (flags & 128) player.visible = true;
         if (flags & 64) player.visible = false;
         render(id);
       }
     } else if (type === 8) {
+      if (flags & 32) earlyBounds.delete(id);
       const player = players.get(id);
       if (player) {
         if (flags & 32) { hide(id); players.delete(id); }
@@ -115,6 +133,30 @@ function createPlayer({ send, display, log }) {
 // Only numeric geometry and a selection token cross into the UI
 // helper. URLs and captured headers stay in the native host until selection.
 function createDisplay(start, log) {
+  // Each browser window can have a visible tab. A background lookup must
+  // never replace the foreground window's menu or its download target.
+  const panels = new Map();
+  return (player, windowId = player?.windowId) => {
+    if (windowId == null) {
+      for (const panel of panels.values()) panel.show(null);
+      return;
+    }
+    let panel = panels.get(windowId);
+    if (!panel && player) {
+      panel = createPanel(start, log);
+      panels.set(windowId, panel);
+    }
+    if (!panel) return;
+    clearTimeout(panel.idle);
+    panel.show(player);
+    if (!player) panel.idle = setTimeout(() => {
+      panel.close();
+      panels.delete(windowId);
+    }, 30000).unref();
+  };
+}
+
+function createPanel(start, log) {
   let child, current, token = 0, previous, lastSelection = 0, restarts = 0;
   function launch() {
     const proc = spawn(path.join(__dirname, 'FetchXPlayer.exe'), [],
@@ -161,7 +203,7 @@ function createDisplay(start, log) {
     if (previous !== message) child.stdin.write(message);
     previous = message;
   }
-  return show;
+  return { show, close: () => child?.stdin.end() };
 }
 
 module.exports = { createPlayer, createDisplay };
